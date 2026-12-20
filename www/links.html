@@ -4,26 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>links - go2rtc</title>
-    <style>
-        div > li {
-            list-style-type: none;
-            padding-left: 10px;
-            position: relative;
-        }
-
-        div > li:before {
-            content: "-";
-            position: absolute;
-            left: 0;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css?v=1">
 </head>
-<body>
+<body class="admin">
 
 <script src="main.js"></script>
 
-<main>
-    <div id="links"></div>
+<main class="page page-links">
+    <div id="links" class="card links-panel"></div>
     <script>
         const src = new URLSearchParams(location.search).get('src').replace(/[<">]/g, ''); // sanitize
 
@@ -71,7 +59,7 @@
         });
     </script>
 
-    <div id="homekit" style="display: none">
+    <div id="homekit" class="card links-panel" style="display: none">
         <h2>HomeKit server</h2>
     </div>
     <script>
@@ -107,21 +95,24 @@ Setup Code: ${data.setup_code}</pre>
         });
     </script>
 
-    <div>
+    <div class="card action-card">
         <h2>Play audio</h2>
-        <label><input type="radio" name="play" value="file" checked>
-            file - play remote (https://example.com/song.mp3) or local (/media/song.mp3) file
-        </label>
-        <label><input type="radio" name="play" value="live">
-            live - play remote live stream (radio, etc.)
-        </label>
-        <label><input type="radio" name="play" value="text">
-            text - play Text To Speech (if your FFmpeg support this)
-        </label>
-        <br>
-        <input id="play-url" type="text" placeholder="path / url / text">
-        <button id="play-send">send</button>
-        / cameras with two way audio support
+        <div class="choice-list">
+            <label class="choice"><input type="radio" name="play" value="file" checked>
+                file - play remote (https://example.com/song.mp3) or local (/media/song.mp3) file
+            </label>
+            <label class="choice"><input type="radio" name="play" value="live">
+                live - play remote live stream (radio, etc.)
+            </label>
+            <label class="choice"><input type="radio" name="play" value="text">
+                text - play Text To Speech (if your FFmpeg support this)
+            </label>
+        </div>
+        <div class="action-row">
+            <input id="play-url" type="text" placeholder="path / url / text">
+            <button id="play-send" type="button">send</button>
+        </div>
+        <p class="hint">/ cameras with two way audio support</p>
     </div>
     <script>
         document.getElementById('play-send').addEventListener('click', ev => {
@@ -135,13 +126,15 @@ Setup Code: ${data.setup_code}</pre>
         });
     </script>
 
-    <div>
+    <div class="card action-card">
         <h2>Publish stream</h2>
         <pre>YouTube:  rtmps://xxx.rtmp.youtube.com/live2/xxxx-xxxx-xxxx-xxxx-xxxx
 Telegram: rtmps://xxx-x.rtmp.t.me/s/xxxxxxxxxx:xxxxxxxxxxxxxxxxxxxxxx</pre>
-        <input id="pub-url" type="text" placeholder="url">
-        <button id="pub-send">send</button>
-        / Telegram RTMPS server
+        <div class="action-row">
+            <input id="pub-url" type="text" placeholder="url">
+            <button id="pub-send" type="button">send</button>
+        </div>
+        <p class="hint">/ Telegram RTMPS server</p>
     </div>
     <script>
         document.getElementById('pub-send').addEventListener('click', ev => {
@@ -153,30 +146,32 @@ Telegram: rtmps://xxx-x.rtmp.t.me/s/xxxxxxxxxx:xxxxxxxxxxxxxxxxxxxxxx</pre>
         });
     </script>
 
-    <div id="webrtc">
+    <div id="webrtc" class="card action-card">
         <h2>WebRTC Magic</h2>
-        <label><input type="radio" name="webrtc" value="video+audio" checked>
-            video+audio = simple viewer
-        </label>
-        <label><input type="radio" name="webrtc" value="video+audio+microphone">
-            video+audio+microphone = two way audio from camera
-        </label>
-        <label><input type="radio" name="webrtc" value="camera+microphone">
-            camera+microphone = stream from browser
-        </label>
-        <label><input type="radio" name="webrtc" value="display+speaker">
-            display+speaker = broadcast software
-        </label>
+        <div class="choice-list">
+            <label class="choice"><input type="radio" name="webrtc" value="video+audio" checked>
+                video+audio = simple viewer
+            </label>
+            <label class="choice"><input type="radio" name="webrtc" value="video+audio+microphone">
+                video+audio+microphone = two way audio from camera
+            </label>
+            <label class="choice"><input type="radio" name="webrtc" value="camera+microphone">
+                camera+microphone = stream from browser
+            </label>
+            <label class="choice"><input type="radio" name="webrtc" value="display+speaker">
+                display+speaker = broadcast software
+            </label>
+        </div>
 
-        <br>
-        <li><a id="local" href="webrtc.html?src=">webrtc.html</a> local WebRTC viewer</li>
-
-        <li>
-            <a id="shareadd" href="#">share link</a>
-            <a id="shareget" href="#">copy link</a>
-            <a id="sharedel" href="#">delete</a>
-            external WebRTC viewer
-        </li>
+        <ul class="action-list">
+            <li><a id="local" href="webrtc.html?src=">webrtc.html</a> local WebRTC viewer</li>
+            <li>
+                <a id="shareadd" href="#">share link</a>
+                <a id="shareget" href="#">copy link</a>
+                <a id="sharedel" href="#">delete</a>
+                external WebRTC viewer
+            </li>
+        </ul>
     </div>
     <script>
         function webrtcLinksUpdate() {

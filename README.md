@@ -1,71 +1,126 @@
-# www
+# go2rtc custom dark UI
 
-This folder contains static HTTP and JS content that is embedded into the application during build. An external developer can use it as a basis for integrating go2rtc into their project or for developing a custom web interface for go2rtc.
+A modern, minimal dark interface for the go2rtc web UI. It keeps the existing
+functionality and is delivered as a self-contained `www/` folder that can be
+dropped into an existing go2rtc installation.
 
-## HTTP API
+Tested with **go2rtc v1.11.0**.
 
-`www/stream.html` - universal viewer with support params in URL:
+## Requirements
 
-- multiple streams on page `src=camera1&src=camera2...`
-- stream technology autoselection `mode=webrtc,webrtc/tcp,mse,hls,mp4,mjpeg`
-- stream technology comparison `src=camera1&mode=webrtc&mode=mse&mode=mp4`
-- player width setting in pixels `width=320px` or percents `width=50%`
+The stock go2rtc binary serves its UI from embedded files. Replacing a `www`
+folder on disk only works when go2rtc is told to serve the UI from that folder
+using `api.static_dir`.
 
-`www/webrtc.html` - WebRTC viewer with support two way audio and params in URL:
+You need:
 
-- `media=video+audio` - simple viewer
-- `media=video+audio+microphone` - two way audio from camera
-- `media=camera+microphone` - stream from browser
-- `media=display+speaker` - stream from desktop
+- go2rtc v1.11.0.
+- A filesystem deployment where `api.static_dir` can be configured. Managed
+  installations that do not expose this option, such as some add-ons, cannot
+  use this drop-in method.
 
-`www/webrtc-mic.html?src=camera1` - test WebRTC renegotiation by enabling or disabling the microphone on the existing camera audio transceiver.
+## Install
 
-## JavaScript API
+1. Copy the contents of the `www/` folder in this repository into a folder
+   that go2rtc can read, for example `/opt/go2rtc/www`.
+2. Add `static_dir` to your existing `go2rtc.yaml`:
 
-- You can write your viewer from the scratch
-- You can extend the built-in viewer - `www/video-rtc.js`
-- Check example - `www/video-stream.js`
-- Check example - https://github.com/AlexxIT/WebRTC
+   ```yaml
+   api:
+     listen: ":1984"          # keep your existing value
+     static_dir: /opt/go2rtc/www
+   ```
 
-`video-rtc.js` features:
+   Use the full path to the folder from step 1. If the path is wrong, go2rtc
+   does not fall back to its built-in UI.
 
-- support technologies:
-    - WebRTC over UDP or TCP
-    - MSE or HLS or MP4 or MJPEG over WebSocket
-- automatic selection best technology according on:
-    - codecs inside your stream
-    - current browser capabilities
-    - current network configuration
-- automatic stop stream while browser or page not active
-- automatic stop stream while player not inside page viewport
-- automatic reconnection
+3. Restart go2rtc once. The new interface is now served from disk.
 
-Technology selection based on priorities:
+Docker example: mount the folder into the container and point `static_dir` at
+the mounted path.
 
-1. Video and Audio better than just Video
-2. H265 better than H264
-3. WebRTC better than MSE, than HLS, than MJPEG
+```yaml
+services:
+  go2rtc:
+    volumes:
+      - ./go2rtc.yaml:/config/go2rtc.yaml
+      - ./www:/config/www:ro
+```
 
-## Browser support
+```yaml
+# go2rtc.yaml
+api:
+  listen: ":1984"
+  static_dir: /config/www
+```
 
-[ECMAScript 2019 (ES10)](https://caniuse.com/?search=es10) supported by [iOS 12](https://en.wikipedia.org/wiki/IOS_12) (iPhone 5S, iPad Air, iPad Mini 2, etc.).
+## Updating
 
-But [ECMAScript 2017 (ES8)](https://caniuse.com/?search=es8) almost fine (`es6 + async`) and recommended for [React+TypeScript](https://github.com/typescript-cheatsheets/react).
+After the one-time setup above, replace the files in the configured static
+folder with a newer copy of `www/`. go2rtc reads static files from disk, so no
+restart or rebuild is required. Refresh the browser afterwards.
 
-## Known problems
+Only the runtime files need to be copied. Do not copy `.git`, tests or other
+development files into the served folder; everything inside `static_dir` is
+publicly accessible.
 
-- Autoplay doesn't work for WebRTC in Safari [read more](https://developer.apple.com/documentation/webkit/delivering_video_content_for_safari/).
+The stylesheet is referenced as `styles.css?v=1`. When changing the stylesheet
+for a release, bump that number in all HTML pages so browsers do not keep using
+a cached copy after an update.
 
-## Useful links
+## Project layout
 
-- https://www.webrtc-experiment.com/DetectRTC/
-- https://divtable.com/table-styler/
-- https://www.chromium.org/audio-video/
-- https://web.dev/i18n/en/fast-playback-with-preload/#manual_buffering
-- https://developer.mozilla.org/en-US/docs/Web/API/Media_Source_Extensions_API
-- https://chromium.googlesource.com/external/w3c/web-platform-tests/+/refs/heads/master/media-source/mediasource-is-type-supported.html
-- https://googlechrome.github.io/samples/media/sourcebuffer-changetype.html
-- https://chromestatus.com/feature/5100845653819392
-- https://developer.apple.com/documentation/webkit/delivering_video_content_for_safari
-- https://dirask.com/posts/JavaScript-supported-Audio-Video-MIME-Types-by-MediaRecorder-Chrome-and-Firefox-jERn81
-- https://privacycheck.sec.lrz.de/active/fp_cpt/fp_can_play_type.html
+```text
+www/                  Clean release folder; this is what users replace
+  *.html
+  main.js             Shared navigation and active-page state
+  video-rtc.js        Upstream playback engine (unchanged)
+  video-stream.js     Upstream stream element (unchanged)
+  schema.json         Config editor schema (unchanged)
+  styles.css          Custom dark theme
+tests/
+  video-rtc.test.mjs  Upstream player tests
+docs/
+  upstream-www.md     Snapshot of the upstream www README
+static.go             Upstream embed source; not used with static_dir
+```
+
+The standalone WebRTC and HLS viewers (`webrtc.html`, `webrtc-mic.html`,
+`webrtc-sync.html`, `hls.html`) are unchanged. `stream.html` keeps the custom
+multi-stream grid layout; its shared navigation is styled by `styles.css`.
+
+## Theme and behaviour
+
+- Dark theme only, with no external fonts, frameworks or build step. Existing
+  CDN dependencies for Monaco, vis-network, hls.js, js-yaml and HomeKit QR
+  remain as they were.
+- All API calls, URL parameters, polling intervals, prompts, dialogs and
+  mutation behaviour are unchanged.
+- `config.html` forces Monaco's dark theme to match the rest of the UI.
+- `net.html` applies custom node and edge colours after parsing the graph data.
+
+## Maintenance and upstream updates
+
+This is a visual fork of the upstream `www/` folder, pinned against go2rtc
+v1.11.0. When updating for a newer go2rtc release:
+
+1. Compare the upstream `www/` changes for the new release.
+2. Copy upstream-owned files directly:
+   - `video-rtc.js`
+   - `video-stream.js`
+   - `tests/video-rtc.test.mjs`
+   - standalone viewers (`webrtc*.html`, `hls.html`)
+   - `schema.json`
+3. Manually port functional changes from upstream admin pages into the
+   equivalent files in `www/`. Do not overwrite the custom page markup or
+   stylesheet wholesale.
+4. Retain the custom multi-stream grid in `stream.html` and port relevant
+   upstream changes around it.
+5. Update `README.md`, the tested version and `docs/upstream-www.md` as needed.
+6. Re-run the interaction checks for every page, then test from a clean folder
+   configured through `api.static_dir`.
+
+Custom-owned files are `styles.css`, `main.js`, the admin pages
+(`index.html`, `add.html`, `config.html`, `log.html`, `links.html`, `net.html`)
+and the navigation integration in `stream.html`. Changes to inline scripts in
+those pages are visual-only hooks such as generated class names.

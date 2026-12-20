@@ -4,26 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>config - go2rtc</title>
-    <style>
-        html, body {
-            height: 100%;
-        }
-
-        #config {
-            flex: 1 1 auto;
-            border-top: 1px solid #ccc;
-            min-height: 300px;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css?v=1">
 </head>
-<body>
+<body class="admin workspace workspace-config">
 
 <script src="main.js"></script>
 
 <main>
     <div>
-        <button id="save">Save & Restart</button>
-        <button id="suggest" title="ctrl + space">Suggest</button>
+        <button id="save" class="btn-primary" type="button">Save & Restart</button>
+        <button id="suggest" type="button" title="ctrl + space">Suggest</button>
     </div>
 </main>
 <div id="config"></div>
@@ -116,8 +106,7 @@
 
         ensureYamlLanguage();
 
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        monaco.editor.setTheme(prefersDark ? 'vs-dark' : 'vs');
+        monaco.editor.setTheme('vs-dark');
 
         const editor = monaco.editor.create(container, {
             language: 'yaml',

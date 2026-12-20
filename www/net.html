@@ -4,14 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>net - go2rtc</title>
+    <link rel="stylesheet" href="styles.css?v=1">
     <script src="https://cdn.jsdelivr.net/npm/vis-network@10.0.2/standalone/umd/vis-network.min.js"></script>
-    <style>
-        html, body, #network {
-            height: 100%;
-        }
-    </style>
 </head>
-<body>
+<body class="admin workspace workspace-net">
 
 <script src="main.js"></script>
 
@@ -32,6 +28,41 @@
             physics: false,
         };
 
+        const nodeColors = {
+            host: {background: '#1b2a3f', border: '#3f5d86'},
+            producer: {background: '#15352f', border: '#2f7a68'},
+            consumer: {background: '#2d2540', border: '#6b55a3'},
+            node: {background: '#242b36', border: '#4a586d'},
+        };
+        const fallbackColors = nodeColors.node;
+
+        function applyTheme(data) {
+            for (const node of data.nodes) {
+                const colors = nodeColors[node.group] || fallbackColors;
+                node.color = {
+                    background: colors.background,
+                    border: colors.border,
+                    hover: {background: colors.background, border: '#8dc0ff'},
+                    highlight: {background: colors.background, border: '#62a8ff'},
+                };
+                delete node.group;
+                node.borderWidth = 1;
+                node.font = {color: '#e8eef6', face: 'Inter, Segoe UI, system-ui, sans-serif', size: 13};
+                node.margin = {top: 8, right: 12, bottom: 8, left: 12};
+                node.shapeProperties = {borderRadius: 6};
+            }
+            for (const edge of data.edges) {
+                edge.color = {color: '#3f4c60', highlight: '#62a8ff', hover: '#6b7f9e'};
+                edge.font = {
+                    align: 'middle',
+                    color: '#a9b6c8',
+                    size: 11,
+                    strokeWidth: 0,
+                    strokeColor: '#0a0d12',
+                };
+            }
+        }
+
         let network;
 
         async function update() {
@@ -39,6 +70,7 @@
                 const response = await fetch(url, {cache: 'no-cache'});
                 const dotData = await response.text();
                 const data = vis.parseDOTNetwork(dotData);
+                applyTheme(data);
 
                 if (!network) {
                     network = new vis.Network(container, data, options);

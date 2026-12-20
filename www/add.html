@@ -4,26 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>add - go2rtc</title>
-    <style>
-        main > button {
-            background-color: #444;
-            color: white;
-            cursor: pointer;
-            padding: 14px;
-            width: 100%;
-            border: none;
-            text-align: left;
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        main > div {
-            display: none;
-            gap: 10px;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css?v=1">
 </head>
-<body>
+<body class="admin">
 
 <script src="main.js"></script>
 
@@ -31,7 +14,7 @@
     function drawTable(table, data) {
         const cols = ['id', 'name', 'info', 'url', 'location'];
         const th = (row) => cols.reduce((html, k) => k in row ? `${html}<th>${k}</th>` : html, '<tr>') + '</tr>';
-        const td = (row) => cols.reduce((html, k) => k in row ? `${html}<td style="word-break: break-word; white-space: normal;">${row[k]}</td>` : html, '<tr>') + '</tr>';
+        const td = (row) => cols.reduce((html, k) => k in row ? `${html}<td class="cell-wrap">${row[k]}</td>` : html, '<tr>') + '</tr>';
 
         const thead = th(data.sources[0]);
         const tbody = data.sources.reduce((html, source) => `${html}${td(source)}`, '');
@@ -53,7 +36,7 @@
     }
 </script>
 
-<main>
+<main class="page page-add">
     <button id="stream">Temporary stream</button>
     <div>
         <form id="stream-form">
@@ -82,7 +65,9 @@
 
     <button id="alsa">ALSA (Linux audio)</button>
     <div>
-        <table id="alsa-table"></table>
+        <div class="table-wrap">
+            <table id="alsa-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('alsa').addEventListener('click', async ev => {
@@ -104,7 +89,9 @@
             <input type="text" name="id" placeholder="stream id" required>
             <button type="submit">unpair</button>
         </form>
-        <table id="homekit-table"></table>
+        <div class="table-wrap">
+            <table id="homekit-table"></table>
+        </div>
     </div>
     <script>
         async function reloadHomeKit() {
@@ -164,7 +151,9 @@
 
     <button id="dvrip">DVRIP</button>
     <div>
-        <table id="dvrip-table"></table>
+        <div class="table-wrap">
+            <table id="dvrip-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('dvrip').addEventListener('click', async ev => {
@@ -176,7 +165,9 @@
 
     <button id="devices">FFmpeg Devices (USB)</button>
     <div>
-        <table id="devices-table"></table>
+        <div class="table-wrap">
+            <table id="devices-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('devices').addEventListener('click', async ev => {
@@ -188,7 +179,9 @@
 
     <button id="hardware">FFmpeg Hardware</button>
     <div>
-        <table id="hardware-table"></table>
+        <div class="table-wrap">
+            <table id="hardware-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('hardware').addEventListener('click', async ev => {
@@ -207,7 +200,9 @@
             <input type="text" name="project_id" placeholder="project_id" required>
             <button type="submit">login</button>
         </form>
-        <table id="nest-table"></table>
+        <div class="table-wrap">
+            <table id="nest-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('nest').addEventListener('click', async ev => {
@@ -227,7 +222,9 @@
 
     <button id="gopro">GoPro</button>
     <div>
-        <table id="gopro-table"></table>
+        <div class="table-wrap">
+            <table id="gopro-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('gopro').addEventListener('click', async ev => {
@@ -239,7 +236,9 @@
 
     <button id="hass">Home Assistant</button>
     <div>
-        <table id="hass-table"></table>
+        <div class="table-wrap">
+            <table id="hass-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('hass').addEventListener('click', async ev => {
@@ -255,7 +254,9 @@
             <input type="text" name="src" placeholder="onvif://user:pass@192.168.1.123:80" required size="30">
             <button type="submit">test</button>
         </form>
-        <table id="onvif-table"></table>
+        <div class="table-wrap">
+            <table id="onvif-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('onvif').addEventListener('click', async ev => {
@@ -289,7 +290,9 @@
             <input type="text" name="refresh_token" placeholder="refresh_token" required>
             <button type="submit">login</button>
         </form>
-        <table id="ring-table"></table>
+        <div class="table-wrap">
+            <table id="ring-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('ring').addEventListener('click', async ev => {
@@ -346,7 +349,9 @@
             <input type="password" name="password" placeholder="password" required>
             <button type="submit">login</button>
         </form>
-        <table id="tuya-table"></table>
+        <div class="table-wrap">
+            <table id="tuya-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('tuya').addEventListener('click', async ev => {
@@ -385,8 +390,10 @@
             <input type="password" name="password" placeholder="password" required>
             <button type="submit">login</button>
         </form>
-        <table id="roborock-table">
+        <div class="table-wrap">
+            <table id="roborock-table">
         </table>
+        </div>
     </div>
     <script>
         document.getElementById('roborock').addEventListener('click', async ev => {
@@ -404,7 +411,9 @@
 
     <button id="v4l2">V4L2 (Linux video)</button>
     <div>
-        <table id="v4l2-table"></table>
+        <div class="table-wrap">
+            <table id="v4l2-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('v4l2').addEventListener('click', async ev => {
@@ -416,7 +425,7 @@
 
     <button id="wyze">Wyze</button>
     <div>
-        <p style="margin: 5px 0; font-size: 12px; color: #888;">
+        <p class="hint">
             API Key required: <a href="https://support.wyze.com/hc/en-us/articles/16129834216731" target="_blank">Get your API Key</a>
         </p>
         <form id="wyze-login-form">
@@ -430,7 +439,9 @@
             <select id="wyze-id" name="id" required></select>
             <button type="submit">load devices</button>
         </form>
-        <table id="wyze-table"></table>
+        <div class="table-wrap">
+            <table id="wyze-table"></table>
+        </div>
     </div>
     <script>
         async function wyzeReload(ev) {
@@ -502,7 +513,9 @@
             </select>
             <button type="submit">load devices</button>
         </form>
-        <table id="xiaomi-table"></table>
+        <div class="table-wrap">
+            <table id="xiaomi-table"></table>
+        </div>
     </div>
     <script>
         async function xiaomiReload(ev) {
@@ -557,7 +570,9 @@
 
     <button id="webtorrent">WebTorrent Shares</button>
     <div>
-        <table id="webtorrent-table"></table>
+        <div class="table-wrap">
+            <table id="webtorrent-table"></table>
+        </div>
     </div>
     <script>
         document.getElementById('webtorrent').addEventListener('click', async ev => {
