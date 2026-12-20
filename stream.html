@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="apple-touch-icon"
+      href="https://go2rtc.org/icons/apple-touch-icon-180x180.png"
+      sizes="180x180"
+    />
+    <link rel="icon" href="https://go2rtc.org/icons/favicon.ico" />
+    <link rel="manifest" href="https://go2rtc.org/manifest.json" />
+    <title>stream - go2rtc</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      html body {
+        background: black;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .grid {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        justify-content: center;
+        align-content: center;
+        gap: 2px;
+      }
+
+      .row {
+        display: flex;
+        justify-content: center;
+        gap: 2px;
+      }
+
+      .row video-stream {
+        flex: 0 0 auto;
+      }
+
+      video-stream {
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      video {
+        object-fit: contain;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="main.js"></script>
+    <div class="grid"></div>
+    <script type="module" src="./video-stream.js"></script>
+    <script type="module">
+      const params = new URLSearchParams(location.search);
+      const grid = document.querySelector('.grid');
+
+      // support multiple streams and multiple modes
+      const streams = params.getAll('src');
+      const modes = params.getAll('mode');
+      if (modes.length === 0) modes.push('');
+
+      while (modes.length > streams.length) {
+        streams.push(streams[0]);
+      }
+      while (streams.length > modes.length) {
+        modes.push(modes[0]);
+      }
+
+      const background = params.get('background') !== 'false';
+
+      // tile streams into a centered grid of aspect-correct cells
+      const width = params.get('width') || '320px';
+      const gap = 2;
+      const count = streams.length || 1;
+      const aspects = streams.map(() => 16 / 9);
+      const videos = [];
+      const rows = [];
+      let columnsCount = 0;
+
+      const getColumns = (containerWidth) => {
+        const value = parseFloat(width);
+        const minWidth = width.endsWith('%')
+          ? (containerWidth * value) / 100
+          : value;
+        const maxColumns = Math.max(
+          1,
+          Math.floor(containerWidth / (minWidth || 320)),
+        );
+        return Math.min(Math.ceil(Math.sqrt(count)), maxColumns);
+      };
+
+      const ensureRows = (columns) => {
+        if (columns === columnsCount) return;
+        columnsCount = columns;
+
+        const targetRows = [];
+        const rowsCount = Math.ceil(count / columns);
+        for (let r = 0; r < rowsCount; r++) {
+          let row = rows[r];
+          if (!row) {
+            row = document.createElement('div');
+            row.className = 'row';
+            rows.push(row);
+            grid.appendChild(row);
+          }
+          targetRows.push(row);
+        }
+
+        videos.forEach((video, i) => {
+          const row = targetRows[Math.floor(i / columns)];
+          if (video.parentElement !== row) row.appendChild(video);
+        });
+
+        while (rows.length > targetRows.length) {
+          grid.removeChild(rows.pop());
+        }
+      };
+
+      const layout = () => {
+        const containerWidth = grid.clientWidth || window.innerWidth;
+        const containerHeight = grid.clientHeight || window.innerHeight;
+        const columns = getColumns(containerWidth);
+        ensureRows(columns);
+
+        const rowsCount = Math.ceil(count / columns);
+        let rowHeight =
+          (containerHeight - gap * (rowsCount - 1)) / rowsCount;
+        for (let r = 0; r < rowsCount; r++) {
+          const start = r * columns;
+          const end = Math.min(start + columns, count);
+          let aspectSum = 0;
+          for (let i = start; i < end; i++) {
+            aspectSum += aspects[i];
+          }
+          if (aspectSum > 0) {
+            const maxHeight =
+              (containerWidth - gap * (end - start - 1)) / aspectSum;
+            rowHeight = Math.min(rowHeight, maxHeight);
+          }
+        }
+        rowHeight = Math.max(1, rowHeight);
+
+        for (let r = 0; r < rowsCount; r++) {
+          const start = r * columns;
+          const end = Math.min(start + columns, count);
+          for (let i = start; i < end; i++) {
+            const video = videos[i];
+            if (!video) continue;
+            video.style.width = `${rowHeight * aspects[i]}px`;
+            video.style.height = `${rowHeight}px`;
+          }
+        }
+      };
+
+      const initialColumns = getColumns(
+        grid.clientWidth || window.innerWidth,
+      );
+      ensureRows(initialColumns);
+
+      for (let i = 0; i < streams.length; i++) {
+        /** @type {VideoStream} */
+        const video = document.createElement('video-stream');
+        video.background = background;
+        video.mode = modes[i] || video.mode;
+        video.src = new URL(
+          'api/ws?src=' + encodeURIComponent(streams[i]),
+          location.href,
+        );
+        rows[Math.floor(i / columnsCount)].appendChild(video);
+        videos.push(video);
+
+        const updateAspect = () => {
+          const player = video.video;
+          if (!player.videoWidth || !player.videoHeight) return;
+          const ratio = player.videoWidth / player.videoHeight;
+          if (aspects[i] !== ratio) {
+            aspects[i] = ratio;
+            layout();
+          }
+        };
+
+        video.video.addEventListener('loadedmetadata', updateAspect);
+        video.video.addEventListener('resize', updateAspect);
+        updateAspect();
+      }
+
+      layout();
+      window.addEventListener('resize', layout);
+
+      document.title = streams.join('/') + ' - go2rtc';
+    </script>
+  </body>
+</html>
