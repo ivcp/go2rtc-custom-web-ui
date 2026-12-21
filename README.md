@@ -62,7 +62,7 @@ Only the runtime files need to be copied. Do not copy `.git`, tests or other
 development files into the served folder; everything inside `static_dir` is
 publicly accessible.
 
-The stylesheet is referenced as `styles.css?v=2`. When changing the stylesheet
+The stylesheet is referenced as `styles.css?v=3`. When changing the stylesheet
 for a release, bump that number in all HTML pages so browsers do not keep using
 a cached copy after an update.
 
@@ -77,6 +77,11 @@ www/                  Clean release folder; this is what users replace
   video-stream.js     Upstream stream element (unchanged)
   schema.json         Config editor schema (unchanged)
   styles.css          Custom dark and light themes
+  fonts/
+    inter-latin-wght-normal.woff2              UI font (variable)
+    jetbrains-mono-latin-wght-normal.woff2     Monospace font (variable)
+    LICENSE-Inter.txt
+    LICENSE-JetBrainsMono.txt
 tests/
   video-rtc.test.mjs  Upstream player tests
 docs/
@@ -91,7 +96,12 @@ multi-stream grid layout; its shared navigation is styled by `styles.css`.
 ## Theme and behaviour
 
 - Dark and light themes, with no external fonts, frameworks or build step.
-  Existing CDN dependencies for Monaco, vis-network, hls.js, js-yaml and
+  Inter (UI) and JetBrains Mono (logs, code and URLs) are bundled locally as
+  Latin variable fonts under `www/fonts/`, so they ship with the `www/` folder
+  and make no external font requests. Characters outside the Latin subset fall
+  back to system fonts. Both fonts are licensed under the SIL Open Font
+  License; the license texts are included in the fonts folder.
+- Existing CDN dependencies for Monaco, vis-network, hls.js, js-yaml and
   HomeKit QR remain as they were.
 - The toggle in the top navigation switches between themes. The choice is saved
   in `localStorage` under `go2rtc-theme`; without a saved value the UI defaults
@@ -124,7 +134,7 @@ v1.11.0. When updating for a newer go2rtc release:
 6. Re-run the interaction checks for every page, then test from a clean folder
    configured through `api.static_dir`.
 
-Custom-owned files are `styles.css`, `main.js`, `theme.js`, the admin pages
+Custom-owned files are `styles.css`, `fonts/`, `main.js`, `theme.js`, the admin pages
 (`index.html`, `add.html`, `config.html`, `log.html`, `links.html`, `net.html`)
 and the navigation integration in `stream.html`. Changes to inline scripts in
 those pages are visual-only hooks such as generated class names.
