@@ -1,4 +1,4 @@
-# go2rtc custom UI
+# go2rtc custom web UI
 
 A modern dark/light web interface for [go2rtc](https://github.com/AlexxIT/go2rtc),
 delivered as a self-contained `www/` folder.
@@ -48,11 +48,20 @@ api:
   static_dir: /config/www
 ```
 
+## Stream tiling
+
+`stream.html` can show several streams together in a responsive, centered grid
+of aspect-correct tiles. Add one `src` parameter per stream:
+
+```text
+stream.html?src=front-door&src=driveway&src=backyard
+```
+
 ## Update
 
 Replace the files in the configured static folder with a newer copy of `www/`,
 including its `fonts/` directory. No rebuild or restart is needed; refresh the
-browser. Only copy `www/` into the served location — everything inside
+browser. Only copy `www/` into the served location. Everything inside
 `static_dir` is publicly accessible.
 
 ## Notes
