@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://go2rtc.org/icons/favicon.ico">
+    <link rel="apple-touch-icon" href="https://go2rtc.org/icons/apple-touch-icon-180x180.png" sizes="180x180">
+    <link rel="manifest" href="https://go2rtc.org/manifest.json">
     <title>net - go2rtc</title>
-    <link rel="stylesheet" href="styles.css?v=1">
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="styles.css?v=2">
     <script src="https://cdn.jsdelivr.net/npm/vis-network@10.0.2/standalone/umd/vis-network.min.js"></script>
 </head>
 <body class="admin workspace workspace-net">
@@ -28,75 +32,113 @@
             physics: false,
         };
 
-        const nodeColors = {
-            host: {background: '#1b2a3f', border: '#3f5d86'},
-            producer: {background: '#15352f', border: '#2f7a68'},
-            consumer: {background: '#2d2540', border: '#6b55a3'},
-            node: {background: '#242b36', border: '#4a586d'},
+        const palettes = {
+            dark: {
+                nodes: {
+                    host: {background: '#1b2a3f', border: '#3f5d86'},
+                    producer: {background: '#15352f', border: '#2f7a68'},
+                    consumer: {background: '#2d2540', border: '#6b55a3'},
+                    node: {background: '#242b36', border: '#4a586d'},
+                },
+                nodeText: '#e8eef6',
+                nodeHover: '#8dc0ff',
+                nodeHighlight: '#62a8ff',
+                edge: '#3f4c60',
+                edgeHover: '#6b7f9e',
+                edgeHighlight: '#62a8ff',
+                edgeText: '#a9b6c8',
+                edgeTextStroke: '#0a0d12',
+            },
+            light: {
+                nodes: {
+                    host: {background: '#e8f0fc', border: '#7c9bc7'},
+                    producer: {background: '#e4f4ee', border: '#57a18e'},
+                    consumer: {background: '#eee9fa', border: '#9681c5'},
+                    node: {background: '#ffffff', border: '#aab7c9'},
+                },
+                nodeText: '#1c2a3d',
+                nodeHover: '#2563eb',
+                nodeHighlight: '#2563eb',
+                edge: '#a9b6c8',
+                edgeHover: '#64748b',
+                edgeHighlight: '#2563eb',
+                edgeText: '#5b6b80',
+                edgeTextStroke: '#ffffff',
+            },
         };
-        const fallbackColors = nodeColors.node;
 
         function applyTheme(data) {
+            const palette = document.documentElement.dataset.theme === 'light' ? palettes.light : palettes.dark;
+            const fallbackColors = palette.nodes.node;
+
             for (const node of data.nodes) {
-                const colors = nodeColors[node.group] || fallbackColors;
+                const colors = palette.nodes[node.group] || fallbackColors;
                 node.color = {
                     background: colors.background,
                     border: colors.border,
-                    hover: {background: colors.background, border: '#8dc0ff'},
-                    highlight: {background: colors.background, border: '#62a8ff'},
+                    hover: {background: colors.background, border: palette.nodeHover},
+                    highlight: {background: colors.background, border: palette.nodeHighlight},
                 };
                 delete node.group;
                 node.borderWidth = 1;
-                node.font = {color: '#e8eef6', face: 'Inter, Segoe UI, system-ui, sans-serif', size: 13};
+                node.font = {color: palette.nodeText, face: 'Inter, Segoe UI, system-ui, sans-serif', size: 13};
                 node.margin = {top: 8, right: 12, bottom: 8, left: 12};
                 node.shapeProperties = {borderRadius: 6};
             }
             for (const edge of data.edges) {
-                edge.color = {color: '#3f4c60', highlight: '#62a8ff', hover: '#6b7f9e'};
+                edge.color = {color: palette.edge, highlight: palette.edgeHighlight, hover: palette.edgeHover};
                 edge.font = {
                     align: 'middle',
-                    color: '#a9b6c8',
+                    color: palette.edgeText,
                     size: 11,
                     strokeWidth: 0,
-                    strokeColor: '#0a0d12',
+                    strokeColor: palette.edgeTextStroke,
                 };
             }
         }
 
         let network;
 
+        async function refresh() {
+            const response = await fetch(url, {cache: 'no-cache'});
+            const dotData = await response.text();
+            const data = vis.parseDOTNetwork(dotData);
+            applyTheme(data);
+
+            if (!network) {
+                network = new vis.Network(container, data, options);
+                network.storePositions();
+            } else {
+                const positions = network.getPositions();
+                const viewPosition = network.getViewPosition();
+                const scale = network.getScale();
+                const selectedNodes = network.getSelectedNodes();
+
+                network.setData(data);
+
+                for (const nodeId in positions) {
+                    network.moveNode(nodeId, positions[nodeId].x, positions[nodeId].y);
+                }
+
+                network.moveTo({position: viewPosition, scale: scale});
+
+                network.selectNodes(selectedNodes);
+            }
+        }
+
         async function update() {
             try {
-                const response = await fetch(url, {cache: 'no-cache'});
-                const dotData = await response.text();
-                const data = vis.parseDOTNetwork(dotData);
-                applyTheme(data);
-
-                if (!network) {
-                    network = new vis.Network(container, data, options);
-                    network.storePositions();
-                } else {
-                    const positions = network.getPositions();
-                    const viewPosition = network.getViewPosition();
-                    const scale = network.getScale();
-                    const selectedNodes = network.getSelectedNodes();
-
-                    network.setData(data);
-
-                    for (const nodeId in positions) {
-                        network.moveNode(nodeId, positions[nodeId].x, positions[nodeId].y);
-                    }
-
-                    network.moveTo({position: viewPosition, scale: scale});
-
-                    network.selectNodes(selectedNodes);
-                }
+                await refresh();
             } catch (error) {
                 console.error('Error fetching or updating network data:', error);
             }
 
             setTimeout(update, 5000);
         }
+
+        window.addEventListener('themechange', () => {
+            refresh().catch(error => console.error('Error fetching or updating network data:', error));
+        });
 
         update();
     });

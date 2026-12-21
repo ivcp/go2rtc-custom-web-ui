@@ -1,6 +1,6 @@
-# go2rtc custom dark UI
+# go2rtc custom UI
 
-A modern, minimal dark interface for the go2rtc web UI. It keeps the existing
+A modern, minimal dark/light interface for the go2rtc web UI. It keeps the existing
 functionality and is delivered as a self-contained `www/` folder that can be
 dropped into an existing go2rtc installation.
 
@@ -27,7 +27,6 @@ You need:
 
    ```yaml
    api:
-     listen: ":1984"          # keep your existing value
      static_dir: /opt/go2rtc/www
    ```
 
@@ -50,7 +49,6 @@ services:
 ```yaml
 # go2rtc.yaml
 api:
-  listen: ":1984"
   static_dir: /config/www
 ```
 
@@ -64,7 +62,7 @@ Only the runtime files need to be copied. Do not copy `.git`, tests or other
 development files into the served folder; everything inside `static_dir` is
 publicly accessible.
 
-The stylesheet is referenced as `styles.css?v=1`. When changing the stylesheet
+The stylesheet is referenced as `styles.css?v=2`. When changing the stylesheet
 for a release, bump that number in all HTML pages so browsers do not keep using
 a cached copy after an update.
 
@@ -73,11 +71,12 @@ a cached copy after an update.
 ```text
 www/                  Clean release folder; this is what users replace
   *.html
-  main.js             Shared navigation and active-page state
+  main.js             Shared navigation, active-page state and theme toggle
+  theme.js            Applies the saved theme before first paint
   video-rtc.js        Upstream playback engine (unchanged)
   video-stream.js     Upstream stream element (unchanged)
   schema.json         Config editor schema (unchanged)
-  styles.css          Custom dark theme
+  styles.css          Custom dark and light themes
 tests/
   video-rtc.test.mjs  Upstream player tests
 docs/
@@ -91,13 +90,18 @@ multi-stream grid layout; its shared navigation is styled by `styles.css`.
 
 ## Theme and behaviour
 
-- Dark theme only, with no external fonts, frameworks or build step. Existing
-  CDN dependencies for Monaco, vis-network, hls.js, js-yaml and HomeKit QR
-  remain as they were.
+- Dark and light themes, with no external fonts, frameworks or build step.
+  Existing CDN dependencies for Monaco, vis-network, hls.js, js-yaml and
+  HomeKit QR remain as they were.
+- The toggle in the top navigation switches between themes. The choice is saved
+  in `localStorage` under `go2rtc-theme`; without a saved value the UI defaults
+  to dark. `theme.js` is loaded before the stylesheet so the saved theme is
+  applied before first paint.
 - All API calls, URL parameters, polling intervals, prompts, dialogs and
   mutation behaviour are unchanged.
-- `config.html` forces Monaco's dark theme to match the rest of the UI.
-- `net.html` applies custom node and edge colours after parsing the graph data.
+- `config.html` switches Monaco between `vs-dark` and `vs` with the selected theme.
+- `net.html` applies theme-matched node and edge colours after parsing the graph
+  data and recolours the graph when the theme changes.
 
 ## Maintenance and upstream updates
 
@@ -120,7 +124,7 @@ v1.11.0. When updating for a newer go2rtc release:
 6. Re-run the interaction checks for every page, then test from a clean folder
    configured through `api.static_dir`.
 
-Custom-owned files are `styles.css`, `main.js`, the admin pages
+Custom-owned files are `styles.css`, `main.js`, `theme.js`, the admin pages
 (`index.html`, `add.html`, `config.html`, `log.html`, `links.html`, `net.html`)
 and the navigation integration in `stream.html`. Changes to inline scripts in
 those pages are visual-only hooks such as generated class names.

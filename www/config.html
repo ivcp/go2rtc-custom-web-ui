@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://go2rtc.org/icons/favicon.ico">
+    <link rel="apple-touch-icon" href="https://go2rtc.org/icons/apple-touch-icon-180x180.png" sizes="180x180">
+    <link rel="manifest" href="https://go2rtc.org/manifest.json">
     <title>config - go2rtc</title>
-    <link rel="stylesheet" href="styles.css?v=1">
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body class="admin workspace workspace-config">
 
@@ -106,7 +110,9 @@
 
         ensureYamlLanguage();
 
-        monaco.editor.setTheme('vs-dark');
+        const editorTheme = () => document.documentElement.dataset.theme === 'light' ? 'vs' : 'vs-dark';
+        monaco.editor.setTheme(editorTheme());
+        window.addEventListener('themechange', () => monaco.editor.setTheme(editorTheme()));
 
         const editor = monaco.editor.create(container, {
             language: 'yaml',
