@@ -1,6 +1,6 @@
 # go2rtc custom web UI
 
-A modern dark/light web interface for [go2rtc](https://github.com/AlexxIT/go2rtc),
+A modern, minimal-style dark/light web interface for [go2rtc](https://github.com/AlexxIT/go2rtc),
 delivered as a self-contained `www/` folder.
 
 ![go2rtc custom UI home page with sample stream names](docs/screenshot.png)
@@ -54,8 +54,10 @@ api:
 of aspect-correct tiles. Add one `src` parameter per stream:
 
 ```text
-stream.html?src=front-door&src=driveway&src=backyard
+stream.html?src=front-door&src=driveway&src=backyard&src=garden
 ```
+
+![Four synthetic demo streams tiled in a 2x2 grid](docs/tiling.png)
 
 ## Update
 
